@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProJimat Cyber Challenge</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{
+background:#050505;
+color:#00ff88;
+display:flex;
+justify-content:center;
+padding:20px;
+}
+.container{
+max-width:800px;
+width:100%;
+background:#111;
+border:2px solid #00ff88;
+border-radius:15px;
+padding:25px;
+box-shadow:0 0 20px #00ff88;
+}
+h1{text-align:center;color:#00ff88}
+h2{text-align:center;margin:10px 0 20px}
+#timer{
+font-size:22px;
+font-weight:bold;
+text-align:right;
+color:#00ff88;
+margin-bottom:20px;
+}
+.question{
+font-size:22px;
+margin-bottom:20px;
+}
+.option{
+display:block;
+width:100%;
+padding:15px;
+margin:10px 0;
+background:#1b1b1b;
+border:1px solid #00ff88;
+border-radius:10px;
+color:white;
+cursor:pointer;
+transition:.2s;
+text-align:left;
+}
+.option:hover{
+background:#00ff88;
+color:black;
+}
+#next{
+width:100%;
+padding:15px;
+margin-top:20px;
+background:#00ff88;
+border:none;
+font-size:18px;
+font-weight:bold;
+cursor:pointer;
+border-radius:10px;
+display:none;
+}
+#result{
+display:none;
+text-align:center;
+}
+.score{
+font-size:40px;
+margin:20px 0;
+}
+.badge{
+font-size:24px;
+font-weight:bold;
+color:#fff;
+margin-top:15px;
+}
+small{
+color:#aaa;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎉 FRIDAY GIVEAWAY</h1>
+<h2>🔐 ProJimat Cyber Challenge</h2>
+
+<div id="timer">
+03:00
+</div>
+
+<div id="quiz">
+
+<div class="question" id="question"></div>
+
+<div id="answers"></div>
+
+<button id="next">
+Soalan Seterusnya ➜
+</button>
+
+</div>
+
+<div id="result">
+
+<h2>Keputusan</h2>
+
+<div class="score" id="score"></div>
+
+<div class="badge" id="badge"></div>
+
+<br>
+
+<p>
+Screenshot keputusan anda dan hantar kepada Admin.
+</p>
+
+</div>
+
+</div>
+
+<script>
+
+const quiz=[
+
+{
+q:"1. Anda menerima panggilan daripada 'pegawai bank' menggunakan nombor rasmi bank. Apakah tindakan PERTAMA yang paling tepat?",
+a:[
+"Tamatkan panggilan dan hubungi semula bank menggunakan nombor rasmi yang anda cari sendiri.",
+"Minta nombor staf.",
+"Teruskan perbualan tetapi jangan beri OTP.",
+"Minta dia sahkan nombor IC."
+],
+c:0
+},
+
+{
+q:"2. Apakah bukti pembayaran yang PALING boleh dipercayai?",
+a:[
+"Screenshot resit",
+"Wang benar-benar telah masuk ke akaun anda",
+"PDF resit bank",
+"Video pembayaran"
+],
+c:1
+},
+
+{
+q:"3. Fungsi utama 2FA ialah...",
+a:[
+"Menambah lapisan keselamatan ketika log masuk",
+"Menghapuskan virus",
+"Menyembunyikan IP",
+"Menjadikan internet lebih laju"
+],
+c:0
+},
+
+{
+q:"4. Apakah petunjuk PALING boleh dipercayai bahawa laman web adalah rasmi?",
+a:[
+"HTTPS",
+"Ikon mangga",
+"Domain rasmi organisasi",
+"Reka bentuk cantik"
+],
+c:2
+},
+
+{
+q:"5. Anda menerima OTP tanpa membuat transaksi. Apakah tindakan PALING tepat?",
+a:[
+"Padam SMS",
+"Tukar kata laluan dan semak aktiviti akaun",
+"Abaikan",
+"Hubungi rakan"
+],
+c:1
+},
+
+{
+q:"6. Kata laluan manakah PALING kuat?",
+a:[
+"Malaysia@123",
+"Q7!mL#2vP@9xT$4N",
+"FridayGiveaway!",
+"ProJimat2026"
+],
+c:1
+},
+
+{
+q:"7. Mengapa scammer sering berjaya?",
+a:[
+"Mereka memanipulasi emosi dan kepercayaan mangsa",
+"Mereka boleh hack semua telefon",
+"Mereka sentiasa ada virus baru",
+"Mereka mempunyai AI paling hebat"
+],
+c:0
+},
+
+{
+q:"8. Yang manakah BUKAN bukti seseorang penjual boleh dipercayai?",
+a:[
+"Banyak testimoni",
+"SSM",
+"Tiada satu pun di atas membuktikan penjual boleh dipercayai tanpa pengesahan lain",
+"Akaun Facebook lama"
+],
+c:2
+},
+
+{
+q:"9. Apakah tindakan PALING selamat apabila menerima pautan log masuk melalui WhatsApp?",
+a:[
+"Klik jika dihantar oleh rakan",
+"Klik jika URL pendek",
+"Buka laman rasmi sendiri menggunakan pelayar",
+"Klik jika ada logo syarikat"
+],
+c:2
+},
+
+{
+q:"10. Prinsip keselamatan siber yang PALING penting ialah...",
+a:[
+"Percaya tetapi berhati-hati",
+"Semak selepas bayar",
+"Sahkan dahulu, kemudian baru percaya",
+"Percaya jika ramai review"
+],
+c:2
+}
+
+];
+
+let current=0;
+let score=0;
+let selected=null;
+
+function shuffle(arr){
+for(let i=arr.length-1;i>0;i--){
+let j=Math.floor(Math.random()*(i+1));
+[arr[i],arr[j]]=[arr[j],arr[i]];
+}
+return arr;
+}
+
+function loadQuestion(){
+
+document.getElementById("next").style.display="none";
+
+selected=null;
+
+let q=quiz[current];
+
+document.getElementById("question").innerHTML=q.q;
+
+let answers=[];
+
+q.a.forEach((text,index)=>{
+answers.push({text,index});
+});
+
+shuffle(answers);
+
+let html="";
+
+answers.forEach(item=>{
+
+html+=`
+<button class="option"
+onclick="choose(this,${item.index})">
+${item.text}
+</button>
+`;
+
+});
+
+document.getElementById("answers").innerHTML=html;
+
+}
+
+function choose(btn,index){
+
+selected=index;
+
+document.querySelectorAll(".option").forEach(b=>{
+b.disabled=true;
+});
+
+document.getElementById("next").style.display="block";
+
+}
+
+document.getElementById("next").onclick=function(){
+
+if(selected===quiz[current].c){
+score++;
+}
+
+current++;
+
+if(current<quiz.length){
+
+loadQuestion();
+
+}else{
+
+finish();
+
+}
+
+}
+
+function finish(){
+
+document.getElementById("quiz").style.display="none";
+
+document.getElementById("result").style.display="block";
+
+document.getElementById("score").innerHTML=
+score+" / "+quiz.length;
+
+let badge="";
+
+if(score==10){
+
+badge="👑 CYBER MASTER";
+
+}else if(score>=8){
+
+badge="🥇 CYBER GUARDIAN";
+
+}else if(score>=6){
+
+badge="🥈 CYBER AWARE";
+
+}else{
+
+badge="🥉 KEEP LEARNING";
+
+}
+
+document.getElementById("badge").innerHTML=badge;
+
+}
+
+loadQuestion();
+
+let total=180;
+
+let timer=setInterval(()=>{
+
+let m=Math.floor(total/60);
+
+let s=total%60;
+
+document.getElementById("timer").innerHTML=
+String(m).padStart(2,"0")+":"+
+String(s).padStart(2,"0");
+
+total--;
+
+if(total<0){
+
+clearInterval(timer);
+
+finish();
+
+}
+
+},1000);
+
+</script>
+
+</body>
+</html>
